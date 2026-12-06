@@ -1,0 +1,18 @@
+
+# Google OAuth credentials
+credentials.json
+token.json
+
+# Environment variables and secrets
+.env
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local databases
+*.db
+data/*.db

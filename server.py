@@ -1,5 +1,20 @@
+
 from datetime import datetime
 from mcp.server.fastmcp import FastMCP
+
+from gmail_tools import (
+    get_unread_emails,
+    search_emails,
+    get_email_details,
+    archive_email,
+    draft_email
+)
+
+from email_approval import (
+    create_table,
+    prepare_email,
+    send_approved_email
+)
 
 from file_tools import (
     list_files as list_local_files,
@@ -19,6 +34,8 @@ def get_current_time() -> str:
         "%A, %d %B %Y, %I:%M %p %Z"
     )
 
+
+# LOCAL FILE TOOLS
 
 @mcp.tool()
 def list_files(subfolder: str = "") -> str:
@@ -47,5 +64,54 @@ def search_file_contents(
     return search_local_contents(query, subfolder)
 
 
+# GMAIL TOOLS
+
+@mcp.tool()
+def gmail_get_unread_emails(max_results: int = 5):
+    """Retrieve unread emails from the connected Gmail account."""
+    return get_unread_emails(max_results)
+
+
+@mcp.tool()
+def gmail_search_emails(query: str, max_results: int = 5):
+    """Search Gmail using keywords or Gmail search operators."""
+    return search_emails(query, max_results)
+
+
+@mcp.tool()
+def gmail_get_email_details(message_id: str):
+    """Retrieve the full details of an individual email."""
+    return get_email_details(message_id)
+
+
+@mcp.tool()
+def gmail_archive_email(message_id: str):
+    """Archive a specific email after the user requests it."""
+    return archive_email(message_id)
+
+
+@mcp.tool()
+def gmail_create_draft(to: str, subject: str, body: str):
+    """Create an email draft in Gmail without sending it."""
+    return draft_email(to, subject, body)
+
+
+@mcp.tool()
+def gmail_prepare_email(
+    recipient: str,
+    subject: str,
+    body: str
+):
+    """Prepare an email and save it for the user to review and approve locally. Does not send."""
+    return prepare_email(recipient, subject, body)
+
+
+@mcp.tool()
+def gmail_send_approved_email(email_id: str):
+    """Send an email only if the user has already approved it through the separate local approval program."""
+    return send_approved_email(email_id)
+
+
 if __name__ == "__main__":
+    create_table()
     mcp.run()
