@@ -81,6 +81,68 @@ def prepare_email(recipient, subject, body):
     }
 
 
+def approve_latest_email():
+    """Approve the latest pending email."""
+    with get_connection() as conn:
+        email = conn.execute("""
+            SELECT id
+            FROM emails
+            WHERE status = 'pending'
+            ORDER BY created_at DESC
+            LIMIT 1
+        """).fetchone()
+        if not email:
+            return {
+                "status": "not_approved",
+                "message": "No pending emails found."
+            }
+        email_id = email[0]
+        updated = conn.execute("""
+            UPDATE emails
+            SET status = 'approved'
+            WHERE id = ? AND status = 'pending'
+        """, (email_id,)).rowcount
+    if updated != 1:
+        return {
+            "status": "not_approved",
+            "message": "Email could not be approved."
+        }
+    return {
+        "status": "approved",
+        "email_id": email_id,
+        "message": "Email approved and ready to send."
+    }
+
+
+def approve_email_in_chat(email_id, confirmation):
+    """Approve an email through Claude after explicit confirmation."""
+    expected_confirmation = f"APPROVE {email_id}"
+    if confirmation.strip() != expected_confirmation:
+        return {
+            "status": "not_approved",
+            "message": "Approval confirmation did not match."
+        }
+
+    with get_connection() as conn:
+        updated = conn.execute("""
+            UPDATE emails
+            SET status = 'approved'
+            WHERE id = ? AND status = 'pending'
+        """, (email_id,)).rowcount
+
+    if updated != 1:
+        return {
+            "status": "not_approved",
+            "message": "Email does not exist or is no longer pending."
+        }
+
+    return {
+        "status": "approved",
+        "email_id": email_id,
+        "message": "Email approved. It is now ready to send."
+    }
+
+
 def send_approved_email(email_id):
     # First, check that the email has been approved.
     with get_connection() as conn:

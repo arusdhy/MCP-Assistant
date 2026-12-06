@@ -13,6 +13,7 @@ from gmail_tools import (
 from email_approval import (
     create_table,
     prepare_email,
+    approve_latest_email,
     send_approved_email
 )
 
@@ -104,6 +105,12 @@ def gmail_prepare_email(
 ):
     """Prepare an email and save it for the user to review and approve locally. Does not send."""
     return prepare_email(recipient, subject, body)
+
+
+@mcp.tool()
+def gmail_approve_email():
+    """Approve the latest pending email after explicit user approval."""
+    return approve_latest_email()
 
 
 @mcp.tool()
