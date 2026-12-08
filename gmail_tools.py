@@ -8,7 +8,13 @@ from googleapiclient.discovery import build
 from email.mime.text import MIMEText
 
 # Gmail access for reading, sending, drafting, and modifying messages.
-SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
+SCOPES = [
+    "https://www.googleapis.com/auth/gmail.modify",
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.compose",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar.events.owned"
+]
 # Get the folder containing this Python file
 BASE_DIR = Path(__file__).resolve().parent
 # File locations
@@ -91,38 +97,34 @@ def draft_email(to, subject, body):
     }
 
 
-def get_gmail_service():
-    """Authenticate and connect to Gmail."""
-
+def get_google_credentials():
+    """Authenticate with Google and return authorised credentials."""
     creds = None
 
-    # Check whether we already have an authorised token
     if TOKEN_FILE.exists():
         creds = Credentials.from_authorized_user_file(
             str(TOKEN_FILE), SCOPES
         )
 
-    # Check whether the token is valid
     if not creds or not creds.valid:
-
-        # Refresh an expired token if possible
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
-
         else:
-            # Ask the user to log in through Google
             flow = InstalledAppFlow.from_client_secrets_file(
                 str(CREDENTIALS_FILE),
                 SCOPES
             )
-
             creds = flow.run_local_server(port=0)
 
-        # Save the token for future use
         with open(TOKEN_FILE, "w") as token:
             token.write(creds.to_json())
 
-    # Connect to Gmail API
+    return creds
+
+
+def get_gmail_service():
+    """Authenticate and connect to Gmail."""
+    creds = get_google_credentials()
     service = build(
         "gmail",
         "v1",

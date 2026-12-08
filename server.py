@@ -13,7 +13,6 @@ from gmail_tools import (
 from email_approval import (
     create_table,
     prepare_email,
-    approve_latest_email,
     send_approved_email
 )
 
@@ -22,6 +21,20 @@ from file_tools import (
     search_files as search_local_files,
     read_file as read_local_file,
     search_file_contents as search_local_contents
+)
+
+# GOOGLE CALENDAR TOOLS
+
+from calendar_tools import (
+    get_upcoming_events,
+    get_todays_schedule,
+    check_availability
+)
+
+from calendar_approval import (
+    create_calendar_table,
+    prepare_calendar_event,
+    create_approved_calendar_event
 )
 
 # Create the MCP server
@@ -87,7 +100,13 @@ def gmail_get_email_details(message_id: str):
 
 @mcp.tool()
 def gmail_archive_email(message_id: str):
-    """Archive a specific email after the user requests it."""
+    """
+    Archive an email by removing its INBOX label.
+
+    Only call this tool when the user has explicitly requested
+    that this specific email be archived.
+    Do not archive emails based on your own suggestions.
+    """
     return archive_email(message_id)
 
 
@@ -108,17 +127,96 @@ def gmail_prepare_email(
 
 
 @mcp.tool()
-def gmail_approve_email():
-    """Approve the latest pending email after explicit user approval."""
-    return approve_latest_email()
-
-
-@mcp.tool()
 def gmail_send_approved_email(email_id: str):
     """Send an email only if the user has already approved it through the separate local approval program."""
     return send_approved_email(email_id)
 
 
+# GOOGLE CALENDAR TOOLS
+
+
+@mcp.tool()
+def calendar_get_todays_schedule():
+    """Retrieve all events scheduled for today in the primary Google Calendar."""
+
+    return get_todays_schedule()
+
+
+@mcp.tool()
+def calendar_get_upcoming_events(
+    start_datetime: str,
+    end_datetime: str,
+    max_results: int = 20
+):
+    """
+    Retrieve Google Calendar events between two dates.
+
+    Datetimes should use ISO 8601 format.
+    Example: 2026-12-15T09:00
+    """
+
+    return get_upcoming_events(
+        start_datetime,
+        end_datetime,
+        max_results
+    )
+
+
+@mcp.tool()
+def calendar_check_availability(
+    requested_date: str,
+    duration_minutes: int = 60,
+    day_start: str = "09:00",
+    day_end: str = "17:00"
+):
+    """
+    Find available time slots on a particular date.
+
+    Uses New Zealand local time.
+    Date format: YYYY-MM-DD.
+    """
+
+    return check_availability(
+        requested_date,
+        duration_minutes,
+        day_start,
+        day_end
+    )
+
+
+@mcp.tool()
+def calendar_prepare_event(
+    summary: str,
+    start_datetime: str,
+    end_datetime: str,
+    description: str = "",
+    location: str = ""
+):
+    """
+    Prepare a Google Calendar event for approval.
+
+    This does NOT create the event.
+    The event is saved as pending until explicitly approved.
+    """
+
+    return prepare_calendar_event(
+        summary,
+        start_datetime,
+        end_datetime,
+        description,
+        location
+    )
+@mcp.tool()
+def calendar_create_approved_event(event_id: str):
+    """
+    Create a Google Calendar event that has already been approved.
+
+    Cannot create pending or unapproved events.
+    """
+
+    return create_approved_calendar_event(event_id)
+
 if __name__ == "__main__":
     create_table()
+    create_calendar_table()
     mcp.run()
