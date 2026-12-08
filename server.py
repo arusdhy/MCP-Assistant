@@ -1,4 +1,4 @@
-
+import task_tools
 from datetime import datetime
 from mcp.server.fastmcp import FastMCP
 
@@ -215,6 +215,38 @@ def calendar_create_approved_event(event_id: str):
     """
 
     return create_approved_calendar_event(event_id)
+
+
+# =========================================
+# TASK MANAGEMENT TOOLS
+# =========================================
+
+@mcp.tool()
+def create_task(description: str, due_date: str = None) -> str:
+    """Create a new task with an optional due date.
+
+    Due date must use YYYY-MM-DD format.
+    """
+    return task_tools.create_task(description, due_date)
+
+
+@mcp.tool()
+def list_tasks(status: str = "pending") -> str:
+    """List tasks. Status can be pending, completed or all."""
+    return task_tools.list_tasks(status)
+
+
+@mcp.tool()
+def complete_task(task_id: int) -> str:
+    """Mark a task as completed using its task ID."""
+    return task_tools.complete_task(task_id)
+
+
+@mcp.tool()
+def delete_task(task_id: int) -> str:
+    """Permanently delete a task using its task ID."""
+    return task_tools.delete_task(task_id)
+
 
 if __name__ == "__main__":
     create_table()
